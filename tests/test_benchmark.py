@@ -202,7 +202,7 @@ class BenchmarkTest(unittest.TestCase):
         client = FakeClient([response()] * 3)
         client.ps.side_effect = RuntimeError("Query unavailable")
         self.run_benchmark(client)
-        results = json.loads(self.progress().read_text())["resultados"]
+        results = json.loads(self.progress().read_text(encoding="utf-8"))["resultados"]
         self.assertEqual([r["letra"] for r in results], ["C"] * 3)
         self.assertTrue(all(r["carregamento"] == "desconhecido" for r in results))
         self.assertTrue(all(r["erro"] is None for r in results))
@@ -236,7 +236,7 @@ class BenchmarkTest(unittest.TestCase):
         client = FakeClient([response(), KeyboardInterrupt()])
         with self.assertRaises(KeyboardInterrupt):
             self.run_benchmark(client)
-        state = json.loads(self.progress().read_text())
+        state = json.loads(self.progress().read_text(encoding="utf-8"))
         self.assertEqual(len(state["resultados"]), 2)
         self.assertIn("interrupted", state["resultados"][1]["erro"])
         self.assertIsNone(state["resultados"][0]["tokens_prompt"])
@@ -247,7 +247,7 @@ class BenchmarkTest(unittest.TestCase):
         self.assertEqual(len(resumed.asked), 1)
         self.assertIn("p3/1", resumed.asked[0]["messages"][1]["content"])
         self.assertEqual(resumed.warmups, 1)
-        self.assertEqual(len(json.loads(self.progress().read_text())["resultados"]), 3)
+        self.assertEqual(len(json.loads(self.progress().read_text(encoding="utf-8"))["resultados"]), 3)
         total = pd.read_csv(b.output_path("model", "input", self.output_dir))
         self.assertEqual(total["processada"].tolist(), [True] * 3)
         self.assertEqual(total["acertou"].tolist(), [True, False, True])
@@ -267,7 +267,7 @@ class BenchmarkTest(unittest.TestCase):
         original = client.chat
         def verify(**kwargs):
             if kwargs["messages"][1]["content"] != "Oi":
-                state = json.loads(self.progress().read_text())
+                state = json.loads(self.progress().read_text(encoding="utf-8"))
                 self.assertEqual(len(state["resultados"]), len(client.asked))
             return original(**kwargs)
         client.chat = verify
@@ -288,7 +288,7 @@ class BenchmarkTest(unittest.TestCase):
         with patch.object(b, "save_progress", side_effect=interrupt):
             with self.assertRaises(KeyboardInterrupt):
                 self.run_benchmark(FakeClient([response()]))
-        self.assertEqual(len(json.loads(self.progress().read_text())["resultados"]), 1)
+        self.assertEqual(len(json.loads(self.progress().read_text(encoding="utf-8"))["resultados"]), 1)
         client = FakeClient([response(), response()])
         self.run_benchmark(client, resume=True)
         self.assertEqual(len(client.asked), 2)
@@ -298,7 +298,7 @@ class BenchmarkTest(unittest.TestCase):
         client.ps.side_effect = KeyboardInterrupt
         with self.assertRaises(KeyboardInterrupt):
             self.run_benchmark(client)
-        result = json.loads(self.progress().read_text())["resultados"][0]
+        result = json.loads(self.progress().read_text(encoding="utf-8"))["resultados"][0]
         self.assertEqual(result["letra"], "C")
         self.assertIsNone(result["erro"])
         self.assertEqual(result["carregamento"], "desconhecido")
@@ -314,7 +314,7 @@ class BenchmarkTest(unittest.TestCase):
         b.run_model(client=resumed, resume=True, **arguments)
         self.assertEqual(resumed.warmups, 1)
         self.assertEqual([p["model"] for p in resumed.asked], ["other", "other"])
-        self.assertEqual(len(json.loads(self.progress().read_text())["resultados"]), 3)
+        self.assertEqual(len(json.loads(self.progress().read_text(encoding="utf-8"))["resultados"]), 3)
 
     def test_refuses_overwrite_without_calling_ollama(self):
         self.run_benchmark(FakeClient([response()] * 3))
@@ -331,7 +331,7 @@ class BenchmarkTest(unittest.TestCase):
 
     def test_refuses_resume_with_incompatible_config(self):
         self.run_benchmark(FakeClient([response()] * 3))
-        original = json.loads(self.progress().read_text())
+        original = json.loads(self.progress().read_text(encoding="utf-8"))
         for field, value in [("modelo", "other"), ("arquivo", "other"), ("system", "other"),
                              ("template", "other"), ("opcoes", {"temperature": 1}),
                              ("entrada_sha256", "different"), ("raciocinio", "changed"),
@@ -358,9 +358,9 @@ class BenchmarkTest(unittest.TestCase):
 
     def test_resume_rejects_duplicate_keys(self):
         self.run_benchmark(FakeClient([response()] * 3))
-        state = json.loads(self.progress().read_text())
+        state = json.loads(self.progress().read_text(encoding="utf-8"))
         state["resultados"].append(state["resultados"][0])
-        self.progress().write_text(json.dumps(state))
+        self.progress().write_text(json.dumps(state), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "duplicate key"):
             self.run_benchmark(Mock(), resume=True)
 
@@ -388,7 +388,7 @@ class BenchmarkTest(unittest.TestCase):
         client = Mock(chat=Mock(side_effect=RuntimeError("Server unavailable")))
         with self.assertRaisesRegex(RuntimeError, "Warmup failed"):
             self.run_benchmark(client)
-        self.assertEqual(json.loads(self.progress().read_text())["resultados"], [])
+        self.assertEqual(json.loads(self.progress().read_text(encoding="utf-8"))["resultados"], [])
         self.assertIn("Processed: 0/3", self.log.getvalue())
         self.assertIn("Inference failures: 0", self.log.getvalue())
 
@@ -404,7 +404,7 @@ class BenchmarkTest(unittest.TestCase):
                 client.pull.assert_not_called()
 
     def test_notebook_has_no_outputs_and_same_simulated_flow(self):
-        notebook = json.loads((b.ROOT / "notebooks/teste_provas.ipynb").read_text())
+        notebook = json.loads((b.ROOT / "notebooks/teste_provas.ipynb").read_text(encoding="utf-8"))
         cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
         for cell in cells:
             self.assertEqual(cell["outputs"], [])
@@ -446,7 +446,7 @@ class BenchmarkTest(unittest.TestCase):
         self.assertEqual(client.asked[0]["reasoning"], {"enabled": False})
         self.assertEqual(client.asked[0]["options"], {"temperature": 0, "seed": 42})
         progress = b.output_path("model", "input", self.output_dir, openrouter=True).with_suffix(".progresso.json")
-        state = json.loads(progress.read_text())
+        state = json.loads(progress.read_text(encoding="utf-8"))
         self.assertEqual(state["configuracao"]["provedor"], "openrouter")
         self.assertNotIn("keep_alive", state["configuracao"])
         self.assertTrue(all(r["carregamento"] == "openrouter" for r in state["resultados"]))
@@ -524,7 +524,7 @@ class BenchmarkTest(unittest.TestCase):
         self.run_benchmark(client, openrouter=True, resume=True, redo_errors=True)
         self.assertEqual(len(client.asked), 3)
         progress = b.output_path("model", "input", self.output_dir, openrouter=True).with_suffix(".progresso.json")
-        self.assertTrue(all(r["erro"] is None for r in json.loads(progress.read_text())["resultados"]))
+        self.assertTrue(all(r["erro"] is None for r in json.loads(progress.read_text(encoding="utf-8"))["resultados"]))
 
     def test_redo_errors_reprocesses_only_failures(self):
         self.run_benchmark(FakeClient([response(), RuntimeError("429"), response()]), openrouter=True)
@@ -534,7 +534,7 @@ class BenchmarkTest(unittest.TestCase):
         self.run_benchmark(client, openrouter=True, resume=True, redo_errors=True)
         self.assertEqual(len(client.asked), 1)
         progress = b.output_path("model", "input", self.output_dir, openrouter=True).with_suffix(".progresso.json")
-        results = json.loads(progress.read_text())["resultados"]
+        results = json.loads(progress.read_text(encoding="utf-8"))["resultados"]
         self.assertEqual(len(results), 3)
         self.assertTrue(all(r["erro"] is None for r in results))
         self.assertEqual(sorted(r["letra"] for r in results), ["B", "C", "C"])
