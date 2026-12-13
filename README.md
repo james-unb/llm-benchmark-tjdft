@@ -10,30 +10,32 @@ This repository contains historical TJDFT exam papers and answer keys organized 
 
 Prerequisites: `uv` and, for local runs, an active Ollama service.
 
-1. **Clone and install dependencies** (creates `.venv` with Python 3.12 and uses `uv.lock`):
-   ```bash
-   git clone <repository-url>
-   cd llm-benchmark-tjdft
-   uv sync
+### 1. Clone and install dependencies (creates `.venv` with Python 3.12 and uses `uv.lock`)
+
+```bash
+git clone <repository-url>
+cd llm-benchmark-tjdft
+uv sync
 
 ```
 
-2. **(Optional) Regenerate dataset files from PDFs** (final CSVs are already versioned):
-   ```bash
-   uv run python src/parser_prova_2014_2015.py
-   uv run python src/gabaritos.py
+### 2. (Optional) Regenerate dataset files from PDFs (final CSVs are already versioned)
+
+```bash
+uv run python src/parser_prova_2014_2015.py
+uv run python src/gabaritos.py
 
 ```
 
+### 3. Run the benchmark (local Ollama; see OpenRouter section below for hosted models)
 
-3. **Run the benchmark** (local Ollama; see OpenRouter section below for hosted models):
 ```bash
 uv run benchmark
 
 ```
 
+### 4. Run the test suites (benchmark and dashboard)
 
-4. **Run the test suites** (benchmark and dashboard):
 ```bash
 uv run python -m unittest discover -s tests -v
 uv sync --group dashboard
@@ -41,13 +43,12 @@ uv run python -m unittest discover -s dashboard/tests -v
 
 ```
 
+### 5. (Optional) Launch the results dashboard
 
-5. **(Optional) Launch the results dashboard**:
 ```bash
 uv run streamlit run dashboard/app.py
 
 ```
-
 
 
 Results are written to `resultados/`. To run the notebook version:
