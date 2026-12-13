@@ -1,0 +1,25 @@
+# Tema do dashboard (dashboard/app.py). Lido quando o Streamlit é executado na raiz do repositório.
+[theme]
+base = "light"
+primaryColor = "#1f4f8b"
+backgroundColor = "#f6f5f1"
+secondaryBackgroundColor = "#eeede8"
+textColor = "#1b1b19"
+font = "sans-serif"
+baseRadius = "6px"
+borderColor = "#e6e4de"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f3ef"
+
+[server]
+headless = true
+runOnSave = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
