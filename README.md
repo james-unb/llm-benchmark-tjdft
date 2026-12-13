@@ -19,9 +19,9 @@ Prerequisites: `uv` and, for local runs, an active Ollama service.
 ```
 
 2. **(Optional) Regenerate dataset files from PDFs** (final CSVs are already versioned):
-```bash
-uv run python src/parser_prova_2014_2015.py
-uv run python src/gabaritos.py
+   ```bash
+   uv run python src/parser_prova_2014_2015.py
+   uv run python src/gabaritos.py
 
 ```
 
