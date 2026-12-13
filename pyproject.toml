@@ -22,6 +22,11 @@ build-backend = "hatchling.build"
 packages = ["src"]
 
 [dependency-groups]
+dashboard = [
+    "jinja2>=3.1",
+    "plotly>=6.0",
+    "streamlit>=1.50",
+]
 dev = [
     "ipykernel>=7.4.0",
     "jupyterlab>=4.6.6",

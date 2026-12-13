@@ -4,16 +4,14 @@ Dashboard em Streamlit com os resultados de `resultados/`. Ele só lê os arquiv
 
 ## Rodar no computador
 
-Execute na raiz do repositório:
+As dependências do dashboard ficam no grupo `dashboard` do `pyproject.toml`. Execute na raiz do repositório:
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
-pip install -r dashboard\requirements.txt
-streamlit run dashboard\app.py
+```bash
+uv sync --group dashboard
+uv run streamlit run dashboard/app.py
 ```
 
-Testes: `python -m unittest discover -s dashboard/tests`
+Testes: `uv run python -m unittest discover -s dashboard/tests`
 
 ## Seções
 
