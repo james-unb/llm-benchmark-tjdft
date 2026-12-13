@@ -2,7 +2,8 @@
 
 This repository contains historical exam papers and answer keys organized by year.
 It also holds a benchmark that evaluates LLMs (via Ollama or OpenRouter) on the
-TJDFT exam questions.
+TJDFT exam questions, the results of the runs already done (`resultados/`) and a
+Streamlit dashboard to explore them (`dashboard/`).
 
 ## Quick start
 
@@ -22,8 +23,13 @@ uv run python src/gabaritos.py
 # 3. Run the benchmark (local Ollama; for OpenRouter see the section below)
 uv run benchmark
 
-# 4. Run the tests
+# 4. Run the tests (benchmark and dashboard)
 uv run python -m unittest discover -s tests -v
+uv sync --group dashboard
+uv run python -m unittest discover -s dashboard/tests -v
+
+# 5. (Optional) Open the results dashboard
+uv run streamlit run dashboard/app.py
 ```
 
 Results are written to `resultados/`. To run the notebook:
@@ -48,9 +54,19 @@ llm-benchmark-tjdft/
 │   └── teste_modelo_aut.py                 # benchmark (Ollama / OpenRouter)
 ├── notebooks/
 │   └── teste_provas.ipynb                  # notebook version of the benchmark
-├── resultados/                             # benchmark outputs
-└── tests/
-    └── test_benchmark.py
+├── resultados/                             # benchmark outputs, one folder per run
+│   └── invalidos/                          # old runs with incorrect merges (ignored)
+├── dashboard/                              # Streamlit dashboard over resultados/
+│   ├── app.py
+│   ├── core/                               # data loading, metrics, charts and theme
+│   ├── tests/
+│   └── README.md
+├── tests/
+│   └── test_benchmark.py
+├── .streamlit/config.toml                  # dashboard theme
+└── .github/
+    ├── CODEOWNERS
+    └── workflows/tests.yml                 # CI: runs both test suites
 ```
 
 - **`data/raw/`**: original files; they should not be modified.
@@ -187,15 +203,46 @@ The notebook works from the root or from `notebooks`, writes by default to
 The two old CSVs, with incorrect merges, are preserved in
 [`resultados/invalidos`](resultados/invalidos/README.md) and must not be evaluated.
 
-### Isolated verification
+## Results
+
+Each folder in `resultados/` is one run (one model and configuration), with the
+CSV and the `*.progresso.json` described above. The folder name identifies the
+model, the quantization and the configuration: `_sem_raciocinio` marks runs with
+reasoning disabled (folders without it used the model's default reasoning), `_cloud` marks runs on a hosted model and `_v2` marks a
+second run of the same configuration, used to measure the variation between runs.
+`resultados/invalidos/` holds old CSVs with incorrect merges and is ignored by the
+dashboard.
+
+## Results dashboard
+
+`dashboard/` is a Streamlit app that reads `resultados/` (read-only) and shows
+accuracy rankings with 95% CI, pairwise comparisons (McNemar test), performance
+per exam, model size × accuracy, variation between runs, timing and a results
+table with CSV download. Its dependencies are in the `dashboard` dependency group:
+
+```bash
+uv sync --group dashboard
+uv run streamlit run dashboard/app.py
+```
+
+See [`dashboard/README.md`](dashboard/README.md) for the sections, filters and
+calculation rules.
+
+## Tests and CI
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s tests -v
+PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s dashboard/tests -v
 ```
 
-The tests use temporary fixtures and simulated clients, block network connections
+GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml))
+runs both suites on Ubuntu and Windows for every pull request and push to `main`,
+installing the exact versions from `uv.lock` (`uv sync --locked --no-dev --group dashboard`).
+
+The benchmark tests use temporary fixtures and simulated clients, block network connections
 and do not run benchmarks or model downloads. They include running the notebook
-cells with simulated data. Environment validated in this revision:
+cells with simulated data. The dashboard tests read the real
+data in `data/processed/` and `resultados/`. Environment validated in this revision:
 Python 3.12, managed with uv (exact versions in `uv.lock`).
 
 ## Exam Papers
