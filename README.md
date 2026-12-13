@@ -7,6 +7,12 @@ Streamlit dashboard to explore them (`dashboard/`).
 
 ## Quick start
 
+The exam archive contains 13 exam papers in PDF format. By default, the
+benchmark uses [`data/processed/provas_tjdft_com_gabarito.csv`](data/processed/provas_tjdft_com_gabarito.csv),
+which contains 300 questions from three exams: the 2014 exam and both 2015
+editions, with 100 questions from each exam. The optional regeneration step
+below rebuilds the CSV using these three exams and their answer keys.
+
 Prerequisites: [uv](https://docs.astral.sh/uv/getting-started/installation/)
 and, for the local benchmark, [Ollama](https://ollama.com/) running.
 
