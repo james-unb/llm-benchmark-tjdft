@@ -56,38 +56,40 @@ uv run jupyter lab notebooks/teste_provas.ipynb
 
 ```
 
+
 ## Repository Structure
 
 ```text
 llm-benchmark-tjdft/
-â”œâ”€â”€ data/
-â”‚   â”œâ”€â”€ raw/
-â”‚   â”‚   â”œâ”€â”€ provas/                         # original exam PDFs
-â”‚   â”‚   â””â”€â”€ gabaritos/                      # original answer key PDFs
-â”‚   â”œâ”€â”€ interim/
-â”‚   â”‚   â”œâ”€â”€ txt/                            # text extracted from the PDFs
-â”‚   â”‚   â””â”€â”€ provas_tjdft.csv                # parsed questions
-â”‚   â””â”€â”€ processed/
-â”‚       â””â”€â”€ provas_tjdft_com_gabarito.csv   # final dataset (questions + answers)
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ parser_prova_2014_2015.py
-â”‚   â”œâ”€â”€ gabaritos.py
-â”‚   â””â”€â”€ teste_modelo_aut.py                 # benchmark (Ollama / OpenRouter)
-â”œâ”€â”€ notebooks/
-â”‚   â””â”€â”€ teste_provas.ipynb                  # notebook version of the benchmark
-â”œâ”€â”€ resultados/                             # benchmark outputs, one folder per run
-â”‚   â””â”€â”€ invalidos/                          # old runs with incorrect merges (ignored)
-â”œâ”€â”€ dashboard/                              # Streamlit dashboard over resultados/
-â”‚   â”œâ”€â”€ app.py
-â”‚   â”œâ”€â”€ core/                               # data loading, metrics, charts and theme
-â”‚   â”œâ”€â”€ tests/
-â”‚   â””â”€â”€ README.md
-â”œâ”€â”€ tests/
-â”‚   â””â”€â”€ test_benchmark.py
-â”œâ”€â”€ .streamlit/config.toml                  # dashboard theme
-â””â”€â”€ .github/
-    â”œâ”€â”€ CODEOWNERS
-    â””â”€â”€ workflows/tests.yml                 # CI: runs both test suites
+|-- data/
+|   |-- raw/
+|   |   |-- provas/                         # original exam PDFs
+|   |   `-- gabaritos/                      # original answer key PDFs
+|   |-- interim/
+|   |   |-- txt/                            # text extracted from the PDFs
+|   |   `-- provas_tjdft.csv                # parsed questions
+|   `-- processed/
+|       `-- provas_tjdft_com_gabarito.csv   # final dataset (questions + answers)
+|-- src/
+|   |-- parser_prova_2014_2015.py
+|   |-- gabaritos.py
+|   `-- teste_modelo_aut.py                 # benchmark (Ollama / OpenRouter)
+|-- notebooks/
+|   `-- teste_provas.ipynb                  # notebook version of the benchmark
+|-- resultados/                             # benchmark outputs, one folder per run
+|   `-- invalidos/                          # old runs with incorrect merges (ignored)
+|-- dashboard/                              # Streamlit dashboard over resultados/
+|   |-- app.py
+|   |-- core/                               # data loading, metrics, charts and theme
+|   |-- tests/
+|   `-- README.md
+|-- tests/
+|   `-- test_benchmark.py
+|-- .streamlit/config.toml                  # dashboard theme
+`-- .github/
+    |-- CODEOWNERS
+    `-- workflows/tests.yml                 # CI: runs both test suites
+
 
 ```
 
