@@ -218,16 +218,16 @@ GitHub Actions (`.github/workflows/tests.yml`) runs both suites on Ubuntu and Wi
 
 | Year | Exam Paper | Answer Key |
 | :--- | :---: | :---: |
-| 2015 (Edition 2) | Download | Download |
-| 2015 (Edition 1) | Download | Download |
-| 2014 | Download | Download |
-| 2013 | Download | Download |
-| 2010 | Download | Download |
-| 2008 | Download | Download |
-| 2007 (Edition 2) | Download | Download |
-| 2007 (Edition 1) | Download | Download |
-| 2006 | Download | Download |
-| 2005 | Download | Download |
-| 2004 | Download | Download |
-| 2003 | Download | Download |
-| 2002 | Download | Download |
+| 2015 (Edition 2) | [Download](data/raw/provas/prova_2015_2.pdf) | [Download](data/raw/gabaritos/gabarito_2015_2.pdf) |
+| 2015 (Edition 1) | [Download](data/raw/provas/prova_2015_1.pdf) | [Download](data/raw/gabaritos/gabarito_2015_1.pdf) |
+| 2014 | [Download](data/raw/provas/prova_2014.pdf) | [Download](data/raw/gabaritos/gabarito_2014.pdf) |
+| 2013 | [Download](data/raw/provas/prova_2013.pdf) | [Download](data/raw/gabaritos/gabarito_2013.pdf) |
+| 2010 | [Download](data/raw/provas/prova_2010.pdf) | [Download](data/raw/gabaritos/gabarito_2010.pdf) |
+| 2008 | [Download](data/raw/provas/prova_2008.pdf) | [Download](data/raw/gabaritos/gabarito_2008.pdf) |
+| 2007 (Edition 2) | [Download](data/raw/provas/prova_2007_2.pdf) | [Download](data/raw/gabaritos/gabarito_2007_2.pdf) |
+| 2007 (Edition 1) | [Download](data/raw/provas/prova_2007_1.pdf) | [Download](data/raw/gabaritos/gabarito_2007_1.pdf) |
+| 2006 | [Download](data/raw/provas/prova_2006.pdf) | [Download](data/raw/gabaritos/gabarito_2006.pdf) |
+| 2005 | [Download](data/raw/provas/prova_2005.pdf) | [Download](data/raw/gabaritos/gabarito_2005.pdf) |
+| 2004 | [Download](data/raw/provas/prova_2004.pdf) | [Download](data/raw/gabaritos/gabarito_2004.pdf) |
+| 2003 | [Download](data/raw/provas/prova_2003.pdf) | [Download](data/raw/gabaritos/gabarito_2003.pdf) |
+| 2002 | [Download](data/raw/provas/prova_2002.pdf) | [Download](data/raw/gabaritos/gabarito_2002.pdf) |
