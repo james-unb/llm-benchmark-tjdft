@@ -1,0 +1,43 @@
+name: Testes
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows pega problemas de encoding como o corrigido no PR #25.
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Instalar dependências (versões do uv.lock)
+        run: uv sync --locked --no-dev
+
+      - name: Executar testes
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: uv run --no-sync python -m unittest discover -s tests -v
