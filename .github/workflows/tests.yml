@@ -35,9 +35,14 @@ jobs:
           enable-cache: true
 
       - name: Instalar dependências (versões do uv.lock)
-        run: uv sync --locked --no-dev
+        run: uv sync --locked --no-dev --group dashboard
 
       - name: Executar testes
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: uv run --no-sync python -m unittest discover -s tests -v
+
+      - name: Executar testes do dashboard
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: uv run --no-sync python -m unittest discover -s dashboard/tests -v
