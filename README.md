@@ -8,6 +8,12 @@ This repository contains historical TJDFT exam papers and answer keys organized 
 
 ## Quick start
 
+The exam archive contains 13 exam papers in PDF format. By default, the
+benchmark uses [`data/processed/provas_tjdft_com_gabarito.csv`](data/processed/provas_tjdft_com_gabarito.csv),
+which contains 300 questions from three exams: the 2014 exam and both 2015
+editions, with 100 questions from each exam. The optional regeneration step
+below rebuilds the CSV using these three exams and their answer keys.
+
 Prerequisites: `uv` and, for local runs, an active Ollama service.
 
 ### 1. Clone and install dependencies (creates `.venv` with Python 3.12 and uses `uv.lock`)
