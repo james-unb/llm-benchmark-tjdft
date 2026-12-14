@@ -1,9 +1,10 @@
-# Exam Papers and Answer Keys Collection
+# TJDFT LLM Benchmark, Dashboard & Exam Papers Collection
 
-This repository contains historical exam papers and answer keys organized by year.
-It also holds a benchmark that evaluates LLMs (via Ollama or OpenRouter) on the
-TJDFT exam questions, the results of the runs already done (`resultados/`) and a
-Streamlit dashboard to explore them (`dashboard/`).
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![uv](https://img.shields.io/endpoint?url=https://github.com/astral-sh/uv/raw/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![CI](https://github.com/james-unb/llm-benchmark-tjdft/actions/workflows/tests.yml/badge.svg)](https://github.com/james-unb/llm-benchmark-tjdft/actions/workflows/tests.yml)
+
+This repository contains historical TJDFT exam papers and answer keys organized by year, an evaluation benchmark for LLMs (via Ollama or OpenRouter), run outputs (`resultados/`), and a Streamlit dashboard (`dashboard/`) to explore the results.
 
 ## Quick start
 
@@ -13,259 +14,268 @@ which contains 300 questions from three exams: the 2014 exam and both 2015
 editions, with 100 questions from each exam. The optional regeneration step
 below rebuilds the CSV using these three exams and their answer keys.
 
-Prerequisites: [uv](https://docs.astral.sh/uv/getting-started/installation/)
-and, for the local benchmark, [Ollama](https://ollama.com/) running.
+Prerequisites: `uv` and, for local runs, an active Ollama service.
+
+### 1. Clone and install dependencies (creates `.venv` with Python 3.12 and uses `uv.lock`)
 
 ```bash
-# 1. Clone and install the dependencies (creates the .venv with Python 3.12 and uses uv.lock)
 git clone <repository-url>
 cd llm-benchmark-tjdft
 uv sync
 
-# 2. (Optional) Regenerate the data from the PDFs; the final CSV is already versioned
+```
+
+### 2. (Optional) Regenerate dataset files from PDFs (final CSVs are already versioned)
+
+```bash
 uv run python src/parser_prova_2014_2015.py
 uv run python src/gabaritos.py
 
-# 3. Run the benchmark (local Ollama; for OpenRouter see the section below)
+```
+
+### 3. Run the benchmark (local Ollama; see OpenRouter section below for hosted models)
+
+```bash
 uv run benchmark
 
-# 4. Run the tests (benchmark and dashboard)
+```
+
+### 4. Run the test suites (benchmark and dashboard)
+
+```bash
 uv run python -m unittest discover -s tests -v
 uv sync --group dashboard
 uv run python -m unittest discover -s dashboard/tests -v
 
-# 5. (Optional) Open the results dashboard
-uv run streamlit run dashboard/app.py
 ```
 
-Results are written to `resultados/`. To run the notebook:
-`uv run jupyter lab notebooks/teste_provas.ipynb`.
+### 5. (Optional) Launch the results dashboard
+
+```bash
+uv run streamlit run dashboard/app.py
+
+```
+
+
+Results are written to `resultados/`. To run the notebook version:
+
+```bash
+uv run jupyter lab notebooks/teste_provas.ipynb
+
+```
+
 
 ## Repository Structure
 
-```
+```text
 llm-benchmark-tjdft/
-├── data/
-│   ├── raw/
-│   │   ├── provas/                         # original exam PDFs
-│   │   └── gabaritos/                      # original answer key PDFs
-│   ├── interim/
-│   │   ├── txt/                            # text extracted from the PDFs
-│   │   └── provas_tjdft.csv                # parsed questions
-│   └── processed/
-│       └── provas_tjdft_com_gabarito.csv   # final dataset (questions + answers)
-├── src/
-│   ├── parser_prova_2014_2015.py
-│   ├── gabaritos.py
-│   └── teste_modelo_aut.py                 # benchmark (Ollama / OpenRouter)
-├── notebooks/
-│   └── teste_provas.ipynb                  # notebook version of the benchmark
-├── resultados/                             # benchmark outputs, one folder per run
-│   └── invalidos/                          # old runs with incorrect merges (ignored)
-├── dashboard/                              # Streamlit dashboard over resultados/
-│   ├── app.py
-│   ├── core/                               # data loading, metrics, charts and theme
-│   ├── tests/
-│   └── README.md
-├── tests/
-│   └── test_benchmark.py
-├── .streamlit/config.toml                  # dashboard theme
-└── .github/
-    ├── CODEOWNERS
-    └── workflows/tests.yml                 # CI: runs both test suites
+|-- data/
+|   |-- raw/
+|   |   |-- provas/                         # original exam PDFs
+|   |   `-- gabaritos/                      # original answer key PDFs
+|   |-- interim/
+|   |   |-- txt/                            # text extracted from the PDFs
+|   |   `-- provas_tjdft.csv                # parsed questions
+|   `-- processed/
+|       `-- provas_tjdft_com_gabarito.csv   # final dataset (questions + answers)
+|-- src/
+|   |-- parser_prova_2014_2015.py
+|   |-- gabaritos.py
+|   `-- teste_modelo_aut.py                 # benchmark (Ollama / OpenRouter)
+|-- notebooks/
+|   `-- teste_provas.ipynb                  # notebook version of the benchmark
+|-- resultados/                             # benchmark outputs, one folder per run
+|   `-- invalidos/                          # old runs with incorrect merges (ignored)
+|-- dashboard/                              # Streamlit dashboard over resultados/
+|   |-- app.py
+|   |-- core/                               # data loading, metrics, charts and theme
+|   |-- tests/
+|   `-- README.md
+|-- tests/
+|   `-- test_benchmark.py
+|-- .streamlit/config.toml                  # dashboard theme
+`-- .github/
+    |-- CODEOWNERS
+    `-- workflows/tests.yml                 # CI: runs both test suites
+
+
 ```
 
-- **`data/raw/`**: original files; they should not be modified.
-- **`data/interim/`**: intermediate files generated by the scripts. They can be regenerated at any time and help debug the extraction.
-- **`data/processed/`**: final dataset consumed by the benchmark.
+* `data/raw/`: original PDF files; keep them unmodified.
+* `data/interim/`: intermediate text and parsed files generated by scripts; safe to regenerate.
+* `data/processed/`: processed CSV dataset consumed by the benchmark.
 
-To regenerate the intermediate and processed data:
+To regenerate intermediate and processed data:
 
 ```bash
 uv run python src/parser_prova_2014_2015.py   # data/raw/provas -> data/interim
 uv run python src/gabaritos.py                # data/interim -> data/processed
+
 ```
 
 ## Local benchmark with Ollama
 
-The `uv run benchmark` command (entry point for `src/teste_modelo_aut.py`) and the `notebooks/teste_provas.ipynb`
-notebook share the same execution, merge and evaluation rules. By default they use
-`data/processed/provas_tjdft_com_gabarito.csv` and the models
-`gemma4:e4b-it-q4_K_M` and `gemma4:e4b-it-q8_0`.
-The zero-shot prompt, temperature 0, seed 42 and context size 4096 are preserved.
-Reasoning is explicitly disabled (`think=False` on Ollama, `reasoning.enabled=false` on
-OpenRouter), so the model answers directly with the letter. Results produced before this
-change (config `raciocinio: padrao_do_modelo_sem_override`) used the model's default reasoning
-and cannot be resumed.
-Output files carry the `_sem_raciocinio` suffix
-(`resultados_<model>_<file>_sem_raciocinio.csv`), so they never collide with older results.
-To keep the model's default reasoning (as in the older results), pass `--with-reasoning`: nothing is
-sent to disable it and the suffix is dropped, so those runs are resumable as before.
-The prompts are in Portuguese because the exam questions are.
+The `uv run benchmark` command (entry point for `src/teste_modelo_aut.py`) and `notebooks/teste_provas.ipynb` share the same execution, merge, and evaluation rules.
 
-The persisted data schema (dataset columns such as `Nquestao` and `enunciado`,
-result fields such as `modelo` and `acertou`, progress-JSON keys and the
-`resultados*` file names) is kept in Portuguese so existing results remain readable
-and resumable.
+### Default configuration & reasoning mode
 
-Prerequisites: [uv](https://docs.astral.sh/uv/) (install the dependencies with
-`uv sync`; Python 3.12 is pinned in `.python-version` and `uv.lock` guarantees
-reproducible versions), plus a local Ollama service. Inputs and progress files
-are validated before the service is accessed. Missing models can be downloaded
-during the run; there is a separate warmup per model/file, followed by one call
-per question, with no automatic retry on error.
+* **Default dataset & models:** uses `data/processed/provas_tjdft_com_gabarito.csv` and models `gemma4:e4b-it-q4_K_M` and `gemma4:e4b-it-q8_0`.
+* **Inference parameters:** zero-shot prompt in Portuguese (matching the exam language), `temperature` 0, `seed` 42, and context size 4096.
+* **Reasoning control:** reasoning is explicitly disabled (`think=False` on Ollama, `reasoning.enabled=false` on OpenRouter) so the model outputs the answer letter directly. Output files use the `_sem_raciocinio` suffix (`resultados_<model>_<file>_sem_raciocinio.csv`).
+* **Legacy / default reasoning runs:** older runs (`config raciocinio: padrao_do_modelo_sem_override`) used default reasoning and cannot be resumed. Pass `--with-reasoning` to keep default reasoning without disabling it or adding the `_sem_raciocinio` suffix.
+* **Schema compatibility:** persisted fields and filenames (such as `Nquestao`, `enunciado`, `modelo`, `acertou`, progress JSON keys, and `resultados*` names) remain in Portuguese to preserve compatibility with existing outputs.
 
-From the repository root:
+### Execution commands
 
+* **Prerequisites:** `uv` (`uv sync` with Python 3.12 pinned in `.python-version` and exact versions in `uv.lock`) plus a running local Ollama service. Inputs and progress files are validated before the service is accessed. Missing models may be pulled during execution, with separate warmup per model/file, one call per question, and no automatic retry on error.
+* **New run:**
 ```bash
-# New run (the output directory must not contain results for this combination).
 uv run benchmark
 
-# Continue the same run, preserving every attempt already recorded.
-uv run benchmark --resume
-
-# Another independent run, with one of the models.
-uv run benchmark --models gemma4:e4b-it-q4_K_M --output-dir resultados/new_run
-uv run benchmark --models gemma4:e4b-it-q4_K_M --output-dir resultados/new_run --resume
 ```
 
-### Models through OpenRouter
 
-`--openrouter` sends the questions to [OpenRouter](https://openrouter.ai) instead of
-the local Ollama service, which allows hosted models, including free ones
-(`:free` suffix; see [openrouter.ai/models?max_price=0](https://openrouter.ai/models?max_price=0)).
-Create a key at <https://openrouter.ai/settings/keys> and put it in a `.env` file
-at the root (copy `.env.example`; `.env` is ignored by git). An
-`OPENROUTER_API_KEY` already exported in the shell takes priority over `.env`.
-The key is never written to the results:
+* **Resume an existing run** (preserving all recorded attempts):
+```bash
+uv run benchmark --resume
 
+```
+
+
+* **Independent run with a specific model and output folder:**
+```bash
+uv run benchmark --models gemma4:e4b-it-q4_K_M --output-dir resultados/new_run
+uv run benchmark --models gemma4:e4b-it-q4_K_M --output-dir resultados/new_run --resume
+
+```
+
+
+
+### Resuming, merging, and evaluation rules
+
+* **Scope & resume constraints:** `--files` accepts filenames (without extension) inside `data/processed`. Resuming requires matching models, files, and output directory; changes to model, input path/content, prompts, or parameters block resume. Always use a separate directory for independent runs and avoid concurrent processes writing to the same directory.
+* **Atomic progress & interruptions:** each question is saved atomically to `*.progresso.json` with configuration, identifiers (`modelo`, `arquivo`, `id_prova`, `Nquestao`), and result/error details. Keep these JSON files untouched manually — they are the source of truth for resuming and rebuilding the CSV. `Ctrl+C` marks the interrupted attempt as a failure and stops cleanly; forced termination may lose an unsaved in-flight attempt while keeping prior completed progress.
+* **Merge & accuracy calculation:** records merge on `id_prova` and `Nquestao` (`validate="one_to_one"`), keeping unprocessed rows (`processada=False`, empty `acertou`). Accuracy considers processed items with valid `A–E` answer keys (case/whitespace-insensitive), excluding annulled (`X`), missing, or invalid keys. Invalid answers and inference failures on evaluable questions still count as incorrect, and summaries report processed, excluded, evaluated, correct, accuracy, invalid answers, failures (which may overlap), and partial-run flags (`N/A` when there are no evaluated questions).
+* **Answer extraction & telemetry:** extraction accepts explicit patterns such as `Resposta: C`, `Resposta: **C**`, and `Resposta: (D)`, treating conflicting or uncertain statements as invalid without inferring from justifications. Unknown values are stored as `null` in JSON and empty in CSV (never zero). `possivel_truncamento` is a heuristic based on prompt token count relative to context size and remains unknown without that count. `carregamento` reports `CPU`, `GPU`, `partial CPU/GPU`, or `unknown` from `ollama.ps()` memory fields (`size` and `size_vram`), recording lookup errors in `erro_consulta_gpu` without dropping answers.
+* **Notebook behavior:** works from the repository root or `notebooks/`, writes by default to `resultados/notebook`, and requires `resume = True` to continue. Legacy CSVs with incorrect merges remain in `resultados/invalidos` and must not be evaluated.
+
+## Models through OpenRouter
+
+Passing `--openrouter` routes questions to OpenRouter instead of local Ollama, enabling hosted models including free ones (`:free` suffix; see `openrouter.ai/models?max_price=0`).
+
+### Setup and execution
+
+1. Generate an API key at `https://openrouter.ai/settings/keys`.
+2. Create `.env` at the repository root (from `.env.example`; `.env` is ignored by Git). An `OPENROUTER_API_KEY` environment variable takes precedence over `.env`, and keys are never written to output files:
 ```bash
 cp .env.example .env   # edit it and fill in OPENROUTER_API_KEY
 uv run benchmark --openrouter --models <model-id>:free --output-dir resultados/openrouter
+
 ```
 
-Use the exact model id shown on OpenRouter. In this mode the request uses the
-OpenRouter HTTP API (via `httpx`), with `temperature` 0 and `seed` 42; `num_ctx`
-and `keep_alive` do not apply, there is no download, warmup or `ps()` query
-(`carregamento` is `openrouter`) and `possivel_truncamento` stays unknown. The
-output gets the `_openrouter` suffix and the progress file marks
-`"provedor": "openrouter"`, so local and OpenRouter runs neither mix nor resume
-each other.
 
-Free models have request limits set by OpenRouter (per minute and per day). To
-respect them, 429 and transient provider failures (500/502/503/504) are retried up
-to `--attempts` times (default 5) with increasing waits, honoring `Retry-After`
-up to a 300 s cap (if the server asks for more, the question is recorded with an
-error instead of retrying before the deadline); a response without content
-(no `choices`) is also recorded as an error; `--interval SECONDS` spaces out the
-requests (e.g. `--interval 3` for about 20 per minute). Once the attempts are
-exhausted, the error is recorded on the question, with the cause reported by the
-provider. Since `--resume` keeps attempts with errors, use `--resume --redo-errors`
-to discard only the failures and redo them, preserving valid answers.
-An exhausted daily limit is not solved by retrying: wait for the reset. The results
-are not directly comparable with the local Ollama ones: the server, the
-quantization and the model change.
 
-`--files` accepts names without extension inside `data/processed`. When resuming,
-repeat the same models, files and output directory. A change to the model, the
-input path or content, the prompts or the parameters refuses the resume. Use a new
-directory for an independent run; nothing is overwritten implicitly. Do not run two
-processes writing to the same directory at the same time.
+### Behavior, rate limits, and retries
 
-Each question saves a `*.progresso.json` atomically, with the configuration,
-identification (`modelo`, `arquivo`, `id_prova`, `Nquestao`) and result, including
-errors. This JSON is the source for resuming and must be kept without manual
-editing. The CSV is updated after each question and can be rebuilt from the JSON
-when resuming, without resending recorded questions. A Ctrl-C during inference
-records the interrupted attempt as a failure and stops the run. A forced process
-kill may lose the in-flight attempt that was not saved yet, but keeps the last
-complete progress.
-
-The merge uses `id_prova` and `Nquestao`, with `validate="one_to_one"`.
-All records are kept in the CSV, including the ones not processed yet,
-identified by `processada=False` and with no value in `acertou`.
-Accuracy only considers processed questions with an A–E answer key (ignoring
-whitespace and case). Annulled (`X`), missing and other invalid answer keys are
-excluded; answers without a valid letter and inference failures on evaluable
-questions still count as incorrect. The report breaks down processed, excluded,
-evaluated, correct, accuracy, invalid answers and failures, and flags partial
-runs. The counts of invalid answers and failures may overlap.
-With no evaluated questions, accuracy is shown as not applicable.
-
-Extraction is conservative: it accepts explicit statements such as `Resposta: C`,
-`Resposta: **C**` and `Resposta: (D)`. Conflicting statements or extra uncertain
-text are invalid; no option is inferred from the justification.
-Unknown metrics are `null` in the JSON and empty in the CSV, not zero.
-`possivel_truncamento` is only the heuristic of a prompt token count close to the
-context limit, and stays unknown without that count.
-
-`carregamento` reports CPU, GPU, partial CPU/GPU or unknown, from `size` and
-`size_vram` of [`ollama.ps()`](https://docs.ollama.com/api/ps).
-These fields describe loaded memory, not GPU compute utilization.
-Query failures are recorded in `erro_consulta_gpu` without discarding answers.
-
-The notebook works from the root or from `notebooks`, writes by default to
-`resultados/notebook` and requires setting `resume = True` to continue.
-The two old CSVs, with incorrect merges, are preserved in
-[`resultados/invalidos`](resultados/invalidos/README.md) and must not be evaluated.
+* **API & output naming:** uses the OpenRouter HTTP API (`httpx`) with `temperature` 0 and `seed` 42. `num_ctx` and `keep_alive` do not apply, there is no download, warmup, or `ps()` call (`carregamento` is `"openrouter"`), and `possivel_truncamento` stays unknown. Outputs use `_openrouter` and progress files set `"provedor": "openrouter"`, keeping local and OpenRouter runs isolated.
+* **Rate limits & transient errors:** `429` and transient `500`/`502`/`503`/`504` responses retry up to `--attempts` times (default `5`) with backoff, honoring `Retry-After` up to `300` s (longer waits record an error on the question instead of waiting past the cap); empty/no-choice responses also record an error. Use `--interval SECONDS` (e.g., `--interval 3` for ~20 req/min) to pace requests.
+* **Error recovery & comparability:** after retries are exhausted, the provider error is recorded. Because `--resume` keeps error attempts, run `--resume --redo-errors` to re-run only failed items while keeping valid answers. Daily quota limits require waiting for reset, and OpenRouter results are not directly comparable to local Ollama runs due to differences in hosting, quantization, and model setup.
 
 ## Results
 
-Each folder in `resultados/` is one run (one model and configuration), with the
-CSV and the `*.progresso.json` described above. The folder name identifies the
-model, the quantization and the configuration: `_sem_raciocinio` marks runs with
-reasoning disabled (folders without it used the model's default reasoning), `_cloud` marks runs on a hosted model and `_v2` marks a
-second run of the same configuration, used to measure the variation between runs.
-`resultados/invalidos/` holds old CSVs with incorrect merges and is ignored by the
-dashboard.
+Each subfolder in `resultados/` represents one run (model, quantization, and configuration) with its CSV and `*.progresso.json` files. Naming conventions include `_sem_raciocinio` (reasoning disabled; folders without it used default reasoning), `_cloud` (hosted model), and `_v2` (second run of the same setup to measure run-to-run variance). `resultados/invalidos/` stores legacy CSVs with incorrect merges and is ignored by the dashboard.
 
 ## Results dashboard
 
-`dashboard/` is a Streamlit app that reads `resultados/` (read-only) and shows
-accuracy rankings with 95% CI, pairwise comparisons (McNemar test), performance
-per exam, model size × accuracy, variation between runs, timing and a results
-table with CSV download. Its dependencies are in the `dashboard` dependency group:
+`dashboard/` is a read-only Streamlit application over `resultados/` providing accuracy rankings with 95% CI, pairwise McNemar comparisons, per-exam performance, model size vs. accuracy, run-to-run variance, timing, and a downloadable results table.
 
 ```bash
 uv sync --group dashboard
 uv run streamlit run dashboard/app.py
+
 ```
 
-See [`dashboard/README.md`](dashboard/README.md) for the sections, filters and
-calculation rules.
+See `dashboard/README.md` for details on views, filters, and metrics.
 
 ## Tests and CI
 
+Run the test suites (adjusting environment variable syntax if using PowerShell instead of POSIX shell):
+
 ```bash
+# Linux / macOS (Bash)
 PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s tests -v
 PYTHONDONTWRITEBYTECODE=1 uv run python -m unittest discover -s dashboard/tests -v
+
 ```
 
-GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml))
-runs both suites on Ubuntu and Windows for every pull request and push to `main`,
-installing the exact versions from `uv.lock` (`uv sync --locked --no-dev --group dashboard`).
+```powershell
+# Windows (PowerShell)
+$env:PYTHONDONTWRITEBYTECODE="1"
+uv run python -m unittest discover -s tests -v
+uv run python -m unittest discover -s dashboard/tests -v
 
-The benchmark tests use temporary fixtures and simulated clients, block network connections
-and do not run benchmarks or model downloads. They include running the notebook
-cells with simulated data. The dashboard tests read the real
-data in `data/processed/` and `resultados/`. Environment validated in this revision:
-Python 3.12, managed with uv (exact versions in `uv.lock`).
+```
+
+GitHub Actions (`.github/workflows/tests.yml`) runs both suites on Ubuntu and Windows on pull requests and pushes to `main` using locked dependencies from `uv.lock` (`uv sync --locked --no-dev --group dashboard`).
+
+* **Benchmark tests:** use temporary fixtures and simulated clients with network access blocked (no benchmark runs or model downloads), including simulated notebook execution.
+* **Dashboard tests:** read existing data in `data/processed/` and `resultados/`.
+* **Validated environment:** Python 3.12 managed with `uv` and exact versions locked in `uv.lock`.
+
+### Validating the dataset and the results
+
+```bash
+uv run python -m src.validar_base         # dataset integrity and extraction warnings
+uv run python -m src.validar_resultados   # every run under resultados/
+```
+
+Neither script calls a model or modifies files. Both print a Markdown report;
+`--summary FILE` also appends it to a file. GitHub Actions runs them on every pull
+request and push to `main` and shows the reports in the run summary. Errors fail
+the check; warnings are reported but do not.
+
+`validar_base` fails on missing columns, duplicate keys, empty statements, answer
+keys outside A–E/X or a processed CSV that diverges from the interim one. It warns
+about empty or identical options, page headers/footers or question markers left
+inside the text, and exams without 100 sequential questions.
+
+`validar_resultados` checks each `resultados_*.csv` + `*.progresso.json` pair
+(`resultados/invalidos` is skipped). It fails when:
+
+- the JSON structure or the file name does not match the recorded model, input,
+  provider and reasoning mode;
+- `entrada_sha256` matches no version of the input, current or in the Git history,
+  with LF or CRLF line endings;
+- `prompts_sha256` is not reproduced from that dataset and the recorded template;
+- a record is duplicated, is not in the dataset, or has a `letra` different from
+  what the current extractor reads from `resposta_bruta`;
+- the CSV differs from the one rebuilt from the JSON (line endings aside), or a
+  result CSV has no progress JSON.
+
+It warns about partial runs, inference failures, protocols that differ from the
+current script, runs made on an older dataset version and runs made on a CRLF
+checkout. The report has one row per run with processed, evaluated and correct
+questions, accuracy, answers without a valid letter and failures, all recomputed
+from the JSON.
+
+`.gitattributes` keeps the dataset CSVs with LF line endings on every OS: a CRLF
+checkout (the Git default on Windows) changes `entrada_sha256` and the line breaks
+inside the prompts.
 
 ## Exam Papers
 
-
 | Year | Exam Paper | Answer Key |
-| :---: | :---: | :---: |
-| **2015 (Edition 2)** | [Download](data/raw/provas/prova_2015_2.pdf) | [Download](data/raw/gabaritos/gabarito_2015_2.pdf) |
-| **2015 (Edition 1)** | [Download](data/raw/provas/prova_2015_1.pdf) | [Download](data/raw/gabaritos/gabarito_2015_1.pdf) |
-| **2014** | [Download](data/raw/provas/prova_2014.pdf) | [Download](data/raw/gabaritos/gabarito_2014.pdf) |
-| **2013** | [Download](data/raw/provas/prova_2013.pdf) | [Download](data/raw/gabaritos/gabarito_2013.pdf) |
-| **2010** | [Download](data/raw/provas/prova_2010.pdf) | [Download](data/raw/gabaritos/gabarito_2010.pdf) |
-| **2008** | [Download](data/raw/provas/prova_2008.pdf) | [Download](data/raw/gabaritos/gabarito_2008.pdf) |
-| **2007 (Edition 2)** | [Download](data/raw/provas/prova_2007_2.pdf) | [Download](data/raw/gabaritos/gabarito_2007_2.pdf) |
-| **2007 (Edition 1)** | [Download](data/raw/provas/prova_2007_1.pdf) | [Download](data/raw/gabaritos/gabarito_2007_1.pdf) |
-| **2006** | [Download](data/raw/provas/prova_2006.pdf) | [Download](data/raw/gabaritos/gabarito_2006.pdf) |
-| **2005** | [Download](data/raw/provas/prova_2005.pdf) | [Download](data/raw/gabaritos/gabarito_2005.pdf) |
-| **2004** | [Download](data/raw/provas/prova_2004.pdf) | [Download](data/raw/gabaritos/gabarito_2004.pdf) |
-| **2003** | [Download](data/raw/provas/prova_2003.pdf) | [Download](data/raw/gabaritos/gabarito_2003.pdf) |
-| **2002** | [Download](data/raw/provas/prova_2002.pdf) | [Download](data/raw/gabaritos/gabarito_2002.pdf) |
+| :--- | :---: | :---: |
+| 2015 (Edition 2) | [Download](data/raw/provas/prova_2015_2.pdf) | [Download](data/raw/gabaritos/gabarito_2015_2.pdf) |
+| 2015 (Edition 1) | [Download](data/raw/provas/prova_2015_1.pdf) | [Download](data/raw/gabaritos/gabarito_2015_1.pdf) |
+| 2014 | [Download](data/raw/provas/prova_2014.pdf) | [Download](data/raw/gabaritos/gabarito_2014.pdf) |
+| 2013 | [Download](data/raw/provas/prova_2013.pdf) | [Download](data/raw/gabaritos/gabarito_2013.pdf) |
+| 2010 | [Download](data/raw/provas/prova_2010.pdf) | [Download](data/raw/gabaritos/gabarito_2010.pdf) |
+| 2008 | [Download](data/raw/provas/prova_2008.pdf) | [Download](data/raw/gabaritos/gabarito_2008.pdf) |
+| 2007 (Edition 2) | [Download](data/raw/provas/prova_2007_2.pdf) | [Download](data/raw/gabaritos/gabarito_2007_2.pdf) |
+| 2007 (Edition 1) | [Download](data/raw/provas/prova_2007_1.pdf) | [Download](data/raw/gabaritos/gabarito_2007_1.pdf) |
+| 2006 | [Download](data/raw/provas/prova_2006.pdf) | [Download](data/raw/gabaritos/gabarito_2006.pdf) |
+| 2005 | [Download](data/raw/provas/prova_2005.pdf) | [Download](data/raw/gabaritos/gabarito_2005.pdf) |
+| 2004 | [Download](data/raw/provas/prova_2004.pdf) | [Download](data/raw/gabaritos/gabarito_2004.pdf) |
+| 2003 | [Download](data/raw/provas/prova_2003.pdf) | [Download](data/raw/gabaritos/gabarito_2003.pdf) |
+| 2002 | [Download](data/raw/provas/prova_2002.pdf) | [Download](data/raw/gabaritos/gabarito_2002.pdf) |

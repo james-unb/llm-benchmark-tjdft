@@ -46,3 +46,35 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: uv run --no-sync python -m unittest discover -s dashboard/tests -v
+
+  validacao:
+    name: Validação da base e dos resultados
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar código (com histórico, para achar versões antigas da base)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Instalar dependências (versões do uv.lock)
+        run: uv sync --locked --no-dev
+
+      # Os dois passos rodam mesmo se o anterior falhar, para o resumo mostrar tudo.
+      - name: Validar a base
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: uv run --no-sync python -m src.validar_base --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Validar os resultados
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: uv run --no-sync python -m src.validar_resultados --summary "$GITHUB_STEP_SUMMARY"
