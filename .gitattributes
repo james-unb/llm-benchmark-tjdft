@@ -1,0 +1,3 @@
+# Keep the dataset with LF line endings on every OS. A CRLF checkout (Git on Windows)
+# changes entrada_sha256 and the prompts sent to the model.
+data/**/*.csv text eol=lf

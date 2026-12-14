@@ -245,6 +245,46 @@ cells with simulated data. The dashboard tests read the real
 data in `data/processed/` and `resultados/`. Environment validated in this revision:
 Python 3.12, managed with uv (exact versions in `uv.lock`).
 
+### Validating the dataset and the results
+
+```bash
+uv run python -m src.validar_base         # dataset integrity and extraction warnings
+uv run python -m src.validar_resultados   # every run under resultados/
+```
+
+Neither script calls a model or modifies files. Both print a Markdown report;
+`--summary FILE` also appends it to a file. GitHub Actions runs them on every pull
+request and push to `main` and shows the reports in the run summary. Errors fail
+the check; warnings are reported but do not.
+
+`validar_base` fails on missing columns, duplicate keys, empty statements, answer
+keys outside A–E/X or a processed CSV that diverges from the interim one. It warns
+about empty or identical options, page headers/footers or question markers left
+inside the text, and exams without 100 sequential questions.
+
+`validar_resultados` checks each `resultados_*.csv` + `*.progresso.json` pair
+(`resultados/invalidos` is skipped). It fails when:
+
+- the JSON structure or the file name does not match the recorded model, input,
+  provider and reasoning mode;
+- `entrada_sha256` matches no version of the input, current or in the Git history,
+  with LF or CRLF line endings;
+- `prompts_sha256` is not reproduced from that dataset and the recorded template;
+- a record is duplicated, is not in the dataset, or has a `letra` different from
+  what the current extractor reads from `resposta_bruta`;
+- the CSV differs from the one rebuilt from the JSON (line endings aside), or a
+  result CSV has no progress JSON.
+
+It warns about partial runs, inference failures, protocols that differ from the
+current script, runs made on an older dataset version and runs made on a CRLF
+checkout. The report has one row per run with processed, evaluated and correct
+questions, accuracy, answers without a valid letter and failures, all recomputed
+from the JSON.
+
+`.gitattributes` keeps the dataset CSVs with LF line endings on every OS: a CRLF
+checkout (the Git default on Windows) changes `entrada_sha256` and the line breaks
+inside the prompts.
+
 ## Exam Papers
 
 
